@@ -1,0 +1,19 @@
+{
+  "name": "saltcorn-invoicedesk",
+  "version": "1.0.0",
+  "description": "Digitale Rechnungsprüfung und -freigabe für mehrere Empfängerfirmen (IMAP, Upload, XRechnung/ZUGFeRD/PDF/Scan, SMB-Ablage)",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "pv-host.net",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@tesseract.js-data/deu": "1.0.0",
+    "fast-xml-parser": "5.12.1",
+    "imapflow": "2.12.2",
+    "mailparser": "3.15.0",
+    "pdfjs-dist": "4.10.38",
+    "smb3-client": "0.2.0",
+    "tesseract.js": "7.0.0"
+  }
+}
