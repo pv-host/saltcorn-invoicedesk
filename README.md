@@ -1,4 +1,4 @@
-# saltcorn-invoicedesk 2.1.0
+# saltcorn-invoicedesk 2.2.0
 
 Digitale Rechnungsprüfung und -freigabe für mehrere eigene Empfängerfirmen – als offene Saltcorn-Anwendung. Das Plugin legt beim ersten Laden normale Saltcorn-Tabellen, Ansichten, Seiten, Trigger und Menüeinträge an und liefert nur die Fachlogik (Aktionen, Formel-Funktionen, eine geschützte Dateiroute). Alles Angelegte lässt sich anschließend im Saltcorn-Builder anpassen und erweitern.
 
@@ -9,7 +9,7 @@ Digitale Rechnungsprüfung und -freigabe für mehrere eigene Empfängerfirmen �
 | `saltcorn-smb-ablage` | Aktion `smb_ablegen`: Dateien eines Dateifelds auf einer SMB-3-Freigabe ablegen/verschieben | smb3-client |
 | `saltcorn-erechnung` (2.1.0) | Aktion `erechnung_auslesen`: XRechnung (UBL/CII), ZUGFeRD/Factur-X, PDF mit Text, PDF-Scan/Bild mit OCR | fast-xml-parser, pdfjs-dist, @napi-rs/canvas, tesseract.js |
 | `saltcorn-imap` | Aktionen `imap_abrufen`, `imap_konto_abrufen`: IMAP-Konten aus einer Tabelle abrufen, Anhänge als Datensätze | imapflow, mailparser |
-| `saltcorn-invoicedesk` (2.1.0) | Workflow: Tabellen, Ansichten, Seiten, Trigger, Prüf-/Freigabelogik, Ablagestruktur | – |
+| `saltcorn-invoicedesk` (2.2.0) | Workflow: Tabellen, Ansichten, Seiten, Trigger, Prüf-/Freigabelogik, Ablagestruktur | – |
 | `saltcorn-hibiscus` (2.1.0) | Zahlungsläufe an Hibiscus (XML-RPC oder SEPA-Datei), Umsatzabgleich | fast-xml-parser |
 
 Jedes Paket ist eigenständig versioniert und weiterentwickelbar. Die Hilfspakete sind generisch (keine Rechnungslogik) und auch für andere Anwendungen nutzbar.
@@ -38,6 +38,7 @@ Danach als Administrator: Menü Rechnungen → Einrichtung → „Einrichtung pr
 
 ## Änderungen
 
+- 2.2.0: „Daten bearbeiten“ (`beleg_bearbeiten`) zweispaltig: links die änderbaren Belegdaten mit Eingangsnummer, Status und Klärungsgründen, rechts weiterhin das Dokument (PDF/Bild-Vorschau, XML-Link, Lesefassung), beim Scrollen sichtbar; „Abbrechen“ zurück zur Akte. Unveränderte Ansichten werden beim Start automatisch umgestellt, angepasste bleiben erhalten.
 - 2.1.0:
   - Dubletten: Gleiche Datei, gleiche Nachricht/Anhang oder gleicher Lieferant + Rechnungsnummer ergeben Eingangsstatus „Duplikat“; erneute Verarbeitung legt keinen weiteren Beleg an.
   - Rollen: Arbeitsansichten, Seiten und Tabellen für alle angemeldeten Saltcorn-Rollen (auch eigene); fachliche Rechte nur über `firmenrolle`. Bestehende Installationen werden beim Start angepasst.
