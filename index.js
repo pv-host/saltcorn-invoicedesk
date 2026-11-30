@@ -218,6 +218,16 @@ const actions = {
       return { notify: r.uebersprungen || `Abgelegt: ${r.pfad}`, reload_page: true };
     },
   },
+  invoicedesk_beleg_duplikat_loeschen: {
+    description: "Doppelt erfassten Beleg löschen (nur mit vorhandenem Original, ohne angestoßene Zahlung; Rolle Erfassung oder Administrator)",
+    requireRow: true,
+    configFields: [],
+    run: async ({ row, user }) => {
+      const r = await require("./lib/duplikat").loeschen(row.id, user);
+      if (r.error) return { error: r.error };
+      return { notify: `${r.text}. Ablage: ${r.smbText}`, goto: `/view/beleg_akte?id=${r.original.id}` };
+    },
+  },
   invoicedesk_wartung: {
     description: "Wartung: Aufgaben an Rollen/Vertretungen anpassen, liegengebliebene Eingänge und Ablagen nachholen",
     configFields: [],

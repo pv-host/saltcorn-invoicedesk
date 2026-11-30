@@ -1,6 +1,6 @@
 {
   "name": "saltcorn-invoicedesk",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Digitale Rechnungsprüfung und -freigabe für mehrere Empfängerfirmen als native Saltcorn-Anwendung (Tabellen, Ansichten, Seiten, Trigger)",
   "main": "index.js",
   "license": "MIT",

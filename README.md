@@ -1,4 +1,4 @@
-# saltcorn-invoicedesk 2.2.0
+# saltcorn-invoicedesk 2.3.0
 
 Digitale Rechnungsprüfung und -freigabe für mehrere eigene Empfängerfirmen – als offene Saltcorn-Anwendung. Das Plugin legt beim ersten Laden normale Saltcorn-Tabellen, Ansichten, Seiten, Trigger und Menüeinträge an und liefert nur die Fachlogik (Aktionen, Formel-Funktionen, eine geschützte Dateiroute). Alles Angelegte lässt sich anschließend im Saltcorn-Builder anpassen und erweitern.
 
@@ -37,6 +37,15 @@ Danach als Administrator: Menü Rechnungen → Einrichtung → „Einrichtung pr
 „Einrichtung prüfen und ergänzen“ legt nur Fehlendes an; vorhandene, auch angepasste Objekte bleiben unverändert.
 
 ## Änderungen
+
+- 2.3.0:
+  - Neue Aktion `invoicedesk_beleg_duplikat_loeschen` („Als Duplikat löschen“ in der Belegakte) löscht doppelt erfasste Belege.
+    - Voraussetzungen: Es gibt ein nicht abgelehntes Original derselben Firma (gleicher Lieferant und gleiche Rechnungsnummer, gleicher Eingang oder identische Datei), und es ist keine Zahlung vorgemerkt oder ausgeführt.
+    - Berechtigt sind Personen mit Rolle Erfassung der Firma sowie Administratoren.
+    - Positionen und Aufgaben werden gelöscht. Verlauf und Eingänge werden dem Original zugeordnet; die Eingänge erhalten den Status „Duplikat“.
+    - SMB: Mit dem Original identische Dateien werden gelöscht, abweichende nach `FIRMA/_Duplikate/JJJJ/` verschoben (benötigt saltcorn-smb-ablage ≥ 2.1.0, sonst wird immer verschoben).
+  - `beleg_bearbeiten`: Die Lesefassung wird nicht mehr angezeigt; die Plugin-Karte wird beim Start automatisch entfernt.
+  - Positionen aus PDF-Rechnungen und Scans werden übernommen (mit saltcorn-erechnung ≥ 2.2.0).
 
 - 2.2.0: „Daten bearbeiten“ (`beleg_bearbeiten`) zweispaltig: links die änderbaren Belegdaten mit Eingangsnummer, Status und Klärungsgründen, rechts weiterhin das Dokument (PDF/Bild-Vorschau, XML-Link, Lesefassung), beim Scrollen sichtbar; „Abbrechen“ zurück zur Akte. Unveränderte Ansichten werden beim Start automatisch umgestellt, angepasste bleiben erhalten.
 - 2.1.0:
