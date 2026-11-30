@@ -70,10 +70,12 @@ const actions = {
         const f = await File.findOne(e.datei);
         if (f) await te.updateRow({ dateiname: e.dateiname || f.filename, mime: e.mime || f.mimetype, groesse: e.groesse || (f.size_kb ? Math.round(f.size_kb * 1024) : null), mail_schluessel: e.mail_schluessel || `upload:${e.id}` }, e.id, undefined, true);
       }
-      if (user && user.role_id === 1 && e.status !== "neu") await te.updateRow({ status: "Fehler" }, e.id, undefined, true); // erneute Verarbeitung durch Admin
-      const r = await eingang.verarbeiten(e.id, user);
+      // Schaltfläche "Erneut verarbeiten": vorhandener Beleg wird neu eingelesen, nie ein zweiter angelegt
+      const r = await eingang.verarbeiten(e.id, user, { erneut: !!(user && user.role_id === 1) });
       if (r.error) return { error: "Eingang: " + r.error };
-      return r.beleg ? { notify: "Beleg angelegt bzw. ergänzt" } : undefined;
+      const n = await te.getRow({ id: e.id });
+      if (r.duplikat) return { notify: n.hinweis || "Duplikat – kein neuer Beleg" };
+      return r.beleg ? { notify: (n && n.hinweis) || "Beleg angelegt bzw. ergänzt" } : undefined;
     },
   },
   invoicedesk_beleg_validieren: {
@@ -155,12 +157,32 @@ const actions = {
       await ablauf.entscheidungAusfuehren(a, user);
     },
   },
+  invoicedesk_person_validieren: {
+    description: "Validate-Trigger Tabelle users: Sign (Kürzel) eindeutig, Anzeigefelder bereinigen",
+    configFields: [],
+    run: async ({ row, old_row, updated_fields }) => {
+      const neu = updated_fields || row || {};
+      const r = {};
+      for (const k of ["anzeigevorname", "anzeigename", "sign"]) if (typeof neu[k] === "string") { const v = neu[k].trim().replace(/\s+/g, " "); if (v !== neu[k]) r[k] = v || null; }
+      const sign = (r.sign !== undefined ? r.sign : neu.sign) || null;
+      if (sign) {
+        if (!/^[A-Za-zÄÖÜäöüß0-9.\-]{1,10}$/.test(sign)) return { error: "Sign: höchstens 10 Zeichen, nur Buchstaben, Ziffern, Punkt oder Bindestrich" };
+        const id = (old_row && old_row.id) || neu.id || row.id;
+        const db = require("@saltcorn/data/db");
+        const { rows } = await db.query(`select email from ${db.getTenantSchemaPrefix()}users where lower(sign) = lower($1) and id <> $2 limit 1`, [sign, id || 0]);
+        if (rows.length) return { error: `Sign „${sign}“ ist bereits an ${rows[0].email} vergeben` };
+      }
+      return Object.keys(r).length ? { set_fields: r } : undefined;
+    },
+  },
   invoicedesk_lieferant_validieren: {
     description: "Validate-Trigger Tabelle lieferant: IBAN prüfen; geänderte IBAN wird ungeprüft",
     configFields: [],
     run: async ({ row, old_row, updated_fields, user }) => {
       if (istIntern()) return;
       const neu = updated_fields || row;
+      // Rechte ausschließlich aus firmenrolle (frisch aus der Datenbank, unabhängig von der Saltcorn-Rolle)
+      if (user && user.role_id !== 1 && !(await rechte.hatIrgendwo(user.id, "Stammdaten"))) return { error: "Lieferanten anlegen oder ändern nur mit Rolle „Stammdaten“ (Einrichtung → Personen, Firmen und Rollen)" };
       if (user && old_row && geaendert(old_row, neu, ["iban_status", "iban_geprueft_von", "iban_geprueft_am", "iban_geaendert_von"]).length) return { error: "IBAN-Status nur über „IBAN bestätigen“" };
       if (!("iban" in neu)) return;
       const i = normIban(neu.iban);
@@ -210,7 +232,22 @@ const actions = {
   },
 };
 
+// Stammdaten für die Ablagefunktionen (kurz zwischengespeichert, da je Beleg mehrfach benötigt)
+const STAMM = new Map();
+async function stamm(tabelle, id) {
+  if (id == null || id === "") return null;
+  if (typeof id === "object") return id; // bereits verknüpfter Datensatz
+  const k = tabelle + ":" + id, c = STAMM.get(k);
+  if (c && Date.now() - c.t < 10000) return c.r;
+  const r = await T(tabelle).getRow({ id: +id }); STAMM.set(k, { t: Date.now(), r }); return r;
+}
 const functions = {
+  invoicedesk_ordner: { isAsync: true, description: "Ablageordner aus Empfängerfirma (ID), Status und Datum",
+    run: async (empfaenger, status, rd, bez, ed) => { const f = (await stamm("firma", empfaenger)) || {}; return ablage.ablageordner(f.kuerzel, f.besteuerung, status, rd, bez, ed); },
+    arguments: [{ name: "empfaenger", type: "Integer" }, ...["status", "rechnungsdatum", "bezahlt_am", "eingangsdatum"].map((name) => ({ name, type: "String" }))] },
+  invoicedesk_name: { isAsync: true, description: "Einheitlicher Dateiname aus Firma/Lieferant (IDs) ohne Endung",
+    run: async (rd, empfaenger, lieferant, art, nr, brutto, en) => { const f = (await stamm("firma", empfaenger)) || {}, l = (await stamm("lieferant", lieferant)) || {}; return ablage.dateiname(rd, f.kuerzel, l.kuerzel, art, nr, brutto, en); },
+    arguments: [{ name: "rechnungsdatum", type: "String" }, { name: "empfaenger", type: "Integer" }, { name: "lieferant", type: "Integer" }, ...["belegart", "rechnungsnr", "brutto", "eingangsnummer"].map((name) => ({ name, type: "String" }))] },
   invoicedesk_ablageordner: { run: ablage.ablageordner, isAsync: false, description: "Ablageordner nach Firma, Buchhaltung (Bilanz/Ist), Status und Datum",
     arguments: ["kuerzel", "besteuerung", "status", "rechnungsdatum", "bezahlt_am", "eingangsdatum"].map((name) => ({ name, type: "String" })) },
   invoicedesk_dateiname: { run: ablage.dateiname, isAsync: false, description: "Einheitlicher Dateiname ohne Endung",
@@ -266,12 +303,15 @@ const fileviews = {
 async function onLoad() {
   try {
     const st = getState();
-    if (!st || st.getConfig("invoicedesk_eingerichtet", null)) return;
+    if (!st) return;
+    // bei jedem Start: beschädigte Ansichten (fehlende Spaltenliste) reparieren
+    const rep = []; await aufbau.angleichen(spec, rep); await aufbau.repairViews(spec.views || [], rep); if (rep.length) st.log(2, "saltcorn-invoicedesk: " + rep.join("; "));
+    if (st.getConfig("invoicedesk_eingerichtet", null)) return;
     const log = await aufbau.ensure(spec);
     await st.setConfig("invoicedesk_eingerichtet", VERSION);
     if (log.length) st.log(2, "saltcorn-invoicedesk Ersteinrichtung: " + log.join("; "));
   } catch (e) { try { getState().log(1, "saltcorn-invoicedesk Ersteinrichtung: " + e.message); } catch (_) {} }
 }
 
-module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, routes, onLoad,
+module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: require("./lib/zahl").fieldviews, routes, onLoad,
   dependencies: ["saltcorn-erechnung", "saltcorn-imap", "saltcorn-smb-ablage"] };
