@@ -228,16 +228,38 @@ const actions = {
       return { notify: `${r.text}. Ablage: ${r.smbText}`, goto: `/view/beleg_akte?id=${r.original.id}` };
     },
   },
+  invoicedesk_vertretung_abgleichen: {
+    description: "Trigger Tabelle vertretung: Vertretungszuordnungen und offene Aufgaben sofort abgleichen",
+    configFields: [{ name: "loeschen", label: "Delete-Trigger (Datensatz wird gerade gelöscht)", type: "Bool" }],
+    run: async ({ row, configuration = {} }) => {
+      // Delete-Trigger laufen vor dem Löschen: die betroffene Vertretung daher ausdrücklich ausnehmen
+      const v = await require("./lib/vertretung").abgleichen({ ohne: configuration.loeschen && row ? row.id : undefined });
+      const a = await ablauf.aufgabenAbgleichen();
+      return { notify: `Vertretungen abgeglichen: ${v.aktiv} aktiv, Zuordnungen +${v.neu}/−${v.weg}, Aufgaben +${a.neu}/−${a.weg}` };
+    },
+  },
+  invoicedesk_testdaten_zuruecksetzen: {
+    description: "Ende der Testphase: alle Bewegungsdaten (Eingänge, Belege, Aufgaben, Verlauf, Hibiscus-Aufträge/-Läufe) samt Dateien löschen; Grundeinstellungen bleiben",
+    configFields: [],
+    run: async ({ user }) => {
+      if (!user || user.role_id !== 1) return { error: "Nur für Administratoren" };
+      const r = await require("./lib/reset").zuruecksetzen();
+      console.log(`[invoicedesk] Testdaten zurückgesetzt von ${user.email}: ${r.tabellen.join(", ")}; Dateien ${r.dateien}; SMB ${r.smb}; offen ${r.smbRest.length}`);
+      return { notify: `Testdaten zurückgesetzt: ${r.tabellen.length} Tabellen geleert, ${r.dateien} Dateien in Saltcorn und ${r.smb} Dateien auf der SMB-Ablage gelöscht.`
+        + (r.smbRest.length ? `<br>Bitte manuell prüfen (SMB): ${r.smbRest.slice(0, 20).join(", ")}${r.smbRest.length > 20 ? " …" : ""}` : "") + "<br>Hibiscus: übertragene Testaufträge dort manuell löschen.", reload_page: true };
+    },
+  },
   invoicedesk_wartung: {
     description: "Wartung: Aufgaben an Rollen/Vertretungen anpassen, liegengebliebene Eingänge und Ablagen nachholen",
     configFields: [],
     run: async () => {
+      const v = await require("./lib/vertretung").abgleichen();
       const a = await ablauf.aufgabenAbgleichen();
       let e = 0, ab = 0;
       const grenze = Date.now() - 5 * 60 * 1000;
       for (const x of await T("eingang").getRows({ status: "neu" })) if (!x.empfangen_am || new Date(x.empfangen_am).getTime() < grenze) { await eingang.verarbeiten(x.id); e++; }
       for (const b of await T("beleg").getRows({ ablage_status: { in: ["ausstehend", "Fehler"] } })) { await ablage.abgleichen(b.id); ab++; }
-      return { notify: `Aufgaben +${a.neu}/−${a.weg}, Eingänge nachverarbeitet: ${e}, Ablage nachgeholt: ${ab}` };
+      return { notify: `Vertretungen: ${v.aktiv} aktiv (Zuordnungen +${v.neu}/−${v.weg}), Aufgaben +${a.neu}/−${a.weg}, Eingänge nachverarbeitet: ${e}, Ablage nachgeholt: ${ab}` };
     },
   },
 };
@@ -325,5 +347,5 @@ async function onLoad() {
   } catch (e) { try { getState().log(1, "saltcorn-invoicedesk Ersteinrichtung: " + e.message); } catch (_) {} }
 }
 
-module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: require("./lib/zahl").fieldviews, routes, onLoad,
+module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: { ...require("./lib/zahl").fieldviews, ...aufbau.SCHALTER }, routes, onLoad,
   dependencies: ["saltcorn-erechnung", "saltcorn-imap", "saltcorn-smb-ablage"] };

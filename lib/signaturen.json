@@ -1,0 +1,112 @@
+{
+ "firma_liste": [
+  "Field:aktiv|Field:besteuerung|Field:eigene_firma|Field:email_rechnung|Field:kuerzel|Field:name|ViewLink:Own:firma_bearbeiten"
+ ],
+ "firma_bearbeiten": [
+  "Action:Save|Field:aktiv|Field:anschrift|Field:besteuerung|Field:eigene_firma|Field:email_rechnung|Field:kuerzel|Field:name|Field:steuernummer|Field:ust_id"
+ ],
+ "lieferant_liste": [
+  "Action:invoicedesk_iban_bestaetigen|Field:aktiv|Field:iban|Field:iban_status|Field:kuerzel|Field:name|Field:ust_id|ViewLink:Own:lieferant_bearbeiten"
+ ],
+ "lieferant_bearbeiten": [
+  "Action:Save|Field:aktiv|Field:anschrift|Field:bic|Field:email|Field:iban|Field:iban_nachweis|Field:kontoinhaber|Field:kuerzel|Field:name|Field:steuernummer|Field:ust_id"
+ ],
+ "person_liste": [
+  "Field:anzeigename|Field:anzeigevorname|Field:email|Field:sign|ViewLink:Own:person_bearbeiten"
+ ],
+ "person_bearbeiten": [
+  "Action:Save|Field:anzeigename|Field:anzeigevorname|Field:email|Field:sign"
+ ],
+ "freigaberegel_liste": [
+  "Field:aktiv|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:freigabestufen|Field:sachpruefung|Field:vier_augen|JoinField:firma.kuerzel|ViewLink:Own:freigaberegel_bearbeiten"
+ ],
+ "freigaberegel_bearbeiten": [
+  "Action:Save|Field:aktiv|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:firma|Field:freigabestufen|Field:sachpruefung|Field:vier_augen"
+ ],
+ "postfach_liste": [
+  "Action:imap_konto_abrufen|Action:imap_verbindung_testen|Field:aktiv|Field:benutzer|Field:bezeichnung|Field:letzter_abruf|Field:letzter_fehler|JoinField:firma.kuerzel|ViewLink:Own:postfach_bearbeiten"
+ ],
+ "firmenrolle_bearbeiten": [
+  "Action:Save|Field:aktiv|Field:alle_firmen|Field:bemerkung|Field:benutzer|Field:firma|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|Field:vertretung_fuer",
+  "Action:Save|Field:aktiv|Field:bemerkung|Field:benutzer|Field:firma|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|Field:vertretung_fuer"
+ ],
+ "postfach_bearbeiten": [
+  "Action:Save|Field:abruf_ab|Field:aktiv|Field:benutzer|Field:bezeichnung|Field:firma|Field:host|Field:ordner|Field:passwort|Field:port|Field:tls|Field:tls_pruefen|Field:ziel_ordner"
+ ],
+ "eingang_liste": [
+  "Action:invoicedesk_eingang_verarbeiten|Field:absender|Field:betreff|Field:datei|Field:empfangen_am|Field:hinweis|Field:quelle|Field:status|JoinField:beleg.eingangsnummer|JoinField:firma.kuerzel"
+ ],
+ "eingang_upload": [
+  "Action:Save|Field:datei|Field:firma"
+ ],
+ "beleg_filter": [
+  "DropDownFilter:empfaenger|DropDownFilter:status|DropDownFilter:zahlstatus|SearchBar:"
+ ],
+ "beleg_liste": [
+  "Field:ablage_status|Field:brutto|Field:eingangsnummer|Field:rechnungsdatum|Field:rechnungsnr|Field:status|Field:zahlstatus|JoinField:empfaenger.kuerzel|JoinField:lieferant.name|ViewLink:Own:beleg_akte"
+ ],
+ "position_liste": [
+  "Field:bezeichnung|Field:einheit|Field:einzelpreis|Field:menge|Field:netto|Field:pos_nr|Field:ust_satz"
+ ],
+ "aufgabe_liste_beleg": [
+  "Field:art|Field:entscheidung|Field:erledigt_am|Field:kommentar|Field:status|Field:stufe|JoinField:bearbeiter.anzeige"
+ ],
+ "protokoll_liste_beleg": [
+  "Field:details|Field:ereignis|Field:zeit|JoinField:benutzer.anzeige"
+ ],
+ "anlage_liste_beleg": [
+  "Field:ablage_pfad|Field:datei|Field:hinweis|Field:status"
+ ],
+ "beleg_akte": [
+  "Action:invoicedesk_ablage_abgleichen|Action:invoicedesk_beleg_duplikat_loeschen|Action:invoicedesk_pruefen|Field:ablage_fehler|Field:ablage_pfad|Field:belegart|Field:bezahlt_am|Field:brutto|Field:datei|Field:eingangsnummer|Field:faellig_am|Field:format|Field:iban|Field:klaergruende|Field:netto|Field:rechnungsdatum|Field:rechnungsnr|Field:status|Field:steuer|Field:stufe|Field:xml_datei|Field:xml_daten|Field:zahlbetrag|Field:zahlstatus|Field:zahlungsart|JoinField:empfaenger.name|JoinField:lieferant.name|ViewLink:Own:beleg_bearbeiten|ViewLink:Own:beleg_zahlung"
+ ],
+ "beleg_bearbeiten": [
+  "Action:Save|Field:belegart|Field:bic|Field:brutto|Field:datei|Field:eingangsnummer|Field:empfaenger|Field:faellig_am|Field:iban|Field:klaergruende|Field:kommentar|Field:lieferant|Field:netto|Field:rechnungsdatum|Field:rechnungsnr|Field:status|Field:steuer|Field:verwendungszweck|Field:xml_datei|Field:zahlbetrag|Field:zahlungsart|ViewLink:Own:beleg_akte"
+ ],
+ "beleg_zahlung": [
+  "Action:Save|Field:bezahlt_am|Field:zahlstatus"
+ ],
+ "aufgabe_meine": [
+  "Field:angelegt_am|Field:art|Field:stufe|JoinField:beleg.brutto|JoinField:beleg.eingangsnummer|JoinField:beleg.rechnungsnr|JoinField:firma.kuerzel|ViewLink:Own:aufgabe_entscheiden|ViewLink:ParentShow:beleg_akte.beleg.beleg"
+ ],
+ "hibiscus_konto_bearbeiten": [
+  "Action:Save|Field:aktiv|Field:bezeichnung|Field:bic|Field:hibiscus_id|Field:iban|Field:kontoinhaber|Field:modus|Field:schluessel|Field:vier_augen"
+ ],
+ "hibiscus_berechtigung_liste": [
+  "Action:Delete|Field:recht|JoinField:benutzer.anzeige|JoinField:konto.bezeichnung|ViewLink:Own:hibiscus_berechtigung_bearbeiten"
+ ],
+ "hibiscus_berechtigung_bearbeiten": [
+  "Action:Save|Field:benutzer|Field:konto|Field:recht"
+ ],
+ "hibiscus_auftrag_liste": [
+  "Field:betrag|Field:empfaenger_name|Field:fehler|Field:iban|Field:referenz|Field:status|Field:termin|Field:verwendungszweck|JoinField:konto.bezeichnung|JoinField:lauf.laufnummer"
+ ],
+ "hibiscus_konto_liste": [
+  "Action:hibiscus_lauf_bilden|Field:bezeichnung|Field:hibiscus_id|Field:iban|Field:modus|Field:schluessel|Field:vier_augen|ViewLink:Own:hibiscus_konto_bearbeiten"
+ ],
+ "hibiscus_auftrag_offen": [
+  "Action:hibiscus_auftrag_stornieren|Field:betrag|Field:empfaenger_name|Field:iban|Field:referenz|Field:termin|Field:verwendungszweck|JoinField:konto.bezeichnung"
+ ],
+ "hibiscus_lauf_liste": [
+  "Field:anzahl|Field:laufnummer|Field:status|Field:summe|Field:termin|JoinField:erstellt_von.anzeige|JoinField:freigegeben_von.anzeige|JoinField:konto.bezeichnung|ViewLink:Own:hibiscus_lauf_akte"
+ ],
+ "hibiscus_lauf_positionen": [
+  "Field:ausgefuehrt_am|Field:betrag|Field:empfaenger_name|Field:end_to_end_id|Field:iban|Field:status|Field:verwendungszweck"
+ ],
+ "hibiscus_protokoll_liste": [
+  "Field:details|Field:ereignis|Field:zeit|JoinField:benutzer.anzeige"
+ ],
+ "hibiscus_lauf_klaerung": [
+  "Action:Save|Field:klaerung"
+ ],
+ "hibiscus_lauf_akte": [
+  "Action:hibiscus_lauf_abbrechen|Action:hibiscus_lauf_freigeben|Action:hibiscus_lauf_klaeren|Action:hibiscus_lauf_uebertragen|Field:anzahl|Field:fehler|Field:hibiscus_ref|Field:klaerung|Field:laufnummer|Field:sepa_datei|Field:status|Field:summe|Field:termin|Field:uebertragen_am|JoinField:erstellt_von.anzeige|JoinField:freigegeben_von.anzeige|JoinField:konto.bezeichnung|ViewLink:Own:hibiscus_lauf_klaerung"
+ ],
+ "aufgabe_entscheiden": [
+  "Action:Save|Field:art|Field:entscheidung|Field:kommentar|Field:stufe|JoinField:beleg.brutto|JoinField:beleg.eingangsnummer|JoinField:beleg.klaergruende|JoinField:beleg.lieferant_name|JoinField:beleg.rechnungsnr"
+ ],
+ "firmenrolle_liste": [
+  "Action:Delete|Field:aktiv|Field:alle_firmen|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:benutzer.sign|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten",
+  "Action:Delete|Field:aktiv|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:benutzer.sign|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten"
+ ]
+}
