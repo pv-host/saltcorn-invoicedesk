@@ -18,17 +18,20 @@
   "Action:Save|Field:anzeigename|Field:anzeigevorname|Field:email|Field:sign"
  ],
  "freigaberegel_liste": [
-  "Field:aktiv|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:freigabestufen|Field:sachpruefung|Field:vier_augen|JoinField:firma.kuerzel|ViewLink:Own:freigaberegel_bearbeiten"
+  "Field:aktiv|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:freigabestufen|Field:sachpruefung|Field:vier_augen|JoinField:firma.kuerzel|ViewLink:Own:freigaberegel_bearbeiten",
+  "Field:aktiv|Field:alle_firmen|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:freigabestufen|Field:sachpruefung|Field:vier_augen|JoinField:firma.kuerzel|ViewLink:Own:freigaberegel_bearbeiten"
  ],
  "freigaberegel_bearbeiten": [
-  "Action:Save|Field:aktiv|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:firma|Field:freigabestufen|Field:sachpruefung|Field:vier_augen"
+  "Action:Save|Field:aktiv|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:firma|Field:freigabestufen|Field:sachpruefung|Field:vier_augen",
+  "Action:Save|Field:aktiv|Field:alle_firmen|Field:betrag_bis|Field:betrag_von|Field:bezeichnung|Field:firma|Field:freigabestufen|Field:sachpruefung|Field:vier_augen"
  ],
  "postfach_liste": [
   "Action:imap_konto_abrufen|Action:imap_verbindung_testen|Field:aktiv|Field:benutzer|Field:bezeichnung|Field:letzter_abruf|Field:letzter_fehler|JoinField:firma.kuerzel|ViewLink:Own:postfach_bearbeiten"
  ],
  "firmenrolle_bearbeiten": [
   "Action:Save|Field:aktiv|Field:alle_firmen|Field:bemerkung|Field:benutzer|Field:firma|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|Field:vertretung_fuer",
-  "Action:Save|Field:aktiv|Field:bemerkung|Field:benutzer|Field:firma|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|Field:vertretung_fuer"
+  "Action:Save|Field:aktiv|Field:bemerkung|Field:benutzer|Field:firma|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|Field:vertretung_fuer",
+  "Action:Delete|Action:Save|Field:aktiv|Field:alle_firmen|Field:bemerkung|Field:benutzer|Field:firma|Field:gueltig_ab|Field:gueltig_bis|Field:rolle"
  ],
  "postfach_bearbeiten": [
   "Action:Save|Field:abruf_ab|Field:aktiv|Field:benutzer|Field:bezeichnung|Field:firma|Field:host|Field:ordner|Field:passwort|Field:port|Field:tls|Field:tls_pruefen|Field:ziel_ordner"
@@ -67,22 +70,26 @@
   "Action:Save|Field:bezahlt_am|Field:zahlstatus"
  ],
  "aufgabe_meine": [
-  "Field:angelegt_am|Field:art|Field:stufe|JoinField:beleg.brutto|JoinField:beleg.eingangsnummer|JoinField:beleg.rechnungsnr|JoinField:firma.kuerzel|ViewLink:Own:aufgabe_entscheiden|ViewLink:ParentShow:beleg_akte.beleg.beleg"
+  "Field:angelegt_am|Field:art|Field:stufe|JoinField:beleg.brutto|JoinField:beleg.eingangsnummer|JoinField:beleg.rechnungsnr|JoinField:firma.kuerzel|ViewLink:Own:aufgabe_entscheiden|ViewLink:ParentShow:beleg_akte.beleg.beleg",
+  "Field:angelegt_am|Field:art|Field:stufe|JoinField:beleg.brutto|JoinField:beleg.eingangsnummer|JoinField:beleg.rechnungsnr|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:aufgabe_entscheiden|ViewLink:ParentShow:beleg_akte.beleg.beleg"
  ],
  "hibiscus_konto_bearbeiten": [
   "Action:Save|Field:aktiv|Field:bezeichnung|Field:bic|Field:hibiscus_id|Field:iban|Field:kontoinhaber|Field:modus|Field:schluessel|Field:vier_augen"
  ],
  "hibiscus_berechtigung_liste": [
-  "Action:Delete|Field:recht|JoinField:benutzer.anzeige|JoinField:konto.bezeichnung|ViewLink:Own:hibiscus_berechtigung_bearbeiten"
+  "Action:Delete|Field:recht|JoinField:benutzer.anzeige|JoinField:konto.bezeichnung|ViewLink:Own:hibiscus_berechtigung_bearbeiten",
+  "Field:aktiv|Field:recht|JoinField:benutzer.anzeige|JoinField:konto.bezeichnung|ViewLink:Own:hibiscus_berechtigung_bearbeiten"
  ],
  "hibiscus_berechtigung_bearbeiten": [
-  "Action:Save|Field:benutzer|Field:konto|Field:recht"
+  "Action:Save|Field:benutzer|Field:konto|Field:recht",
+  "Action:Delete|Action:Save|Field:aktiv|Field:benutzer|Field:konto|Field:recht"
  ],
  "hibiscus_auftrag_liste": [
   "Field:betrag|Field:empfaenger_name|Field:fehler|Field:iban|Field:referenz|Field:status|Field:termin|Field:verwendungszweck|JoinField:konto.bezeichnung|JoinField:lauf.laufnummer"
  ],
  "hibiscus_konto_liste": [
-  "Action:hibiscus_lauf_bilden|Field:bezeichnung|Field:hibiscus_id|Field:iban|Field:modus|Field:schluessel|Field:vier_augen|ViewLink:Own:hibiscus_konto_bearbeiten"
+  "Action:hibiscus_lauf_bilden|Field:bezeichnung|Field:hibiscus_id|Field:iban|Field:modus|Field:schluessel|Field:vier_augen|ViewLink:Own:hibiscus_konto_bearbeiten",
+  "Action:hibiscus_lauf_bilden|Field:aktiv|Field:bezeichnung|Field:hibiscus_id|Field:iban|Field:modus|Field:schluessel|Field:vier_augen|ViewLink:Own:hibiscus_konto_bearbeiten"
  ],
  "hibiscus_auftrag_offen": [
   "Action:hibiscus_auftrag_stornieren|Field:betrag|Field:empfaenger_name|Field:iban|Field:referenz|Field:termin|Field:verwendungszweck|JoinField:konto.bezeichnung"
@@ -107,6 +114,8 @@
  ],
  "firmenrolle_liste": [
   "Action:Delete|Field:aktiv|Field:alle_firmen|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:benutzer.sign|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten",
-  "Action:Delete|Field:aktiv|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:benutzer.sign|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten"
+  "Action:Delete|Field:aktiv|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:benutzer.sign|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten",
+  "Field:aktiv|Field:alle_firmen|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:benutzer.sign|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten",
+  "Action:Delete|Field:aktiv|Field:alle_firmen|Field:gueltig_ab|Field:gueltig_bis|Field:rolle|JoinField:benutzer.anzeige|JoinField:firma.kuerzel|JoinField:vertretung_fuer.anzeige|ViewLink:Own:firmenrolle_bearbeiten"
  ]
 }
