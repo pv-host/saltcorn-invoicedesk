@@ -258,6 +258,8 @@ const functions = {
   invoicedesk_name: { isAsync: true, description: "Einheitlicher Dateiname aus Firma/Lieferant (IDs) ohne Endung",
     run: async (rd, empfaenger, lieferant, art, nr, brutto, en) => { const f = (await stamm("firma", empfaenger)) || {}, l = (await stamm("lieferant", lieferant)) || {}; return ablage.dateiname(rd, f.kuerzel, l.kuerzel, art, nr, brutto, en); },
     arguments: [{ name: "rechnungsdatum", type: "String" }, { name: "empfaenger", type: "Integer" }, { name: "lieferant", type: "Integer" }, ...["belegart", "rechnungsnr", "brutto", "eingangsnummer"].map((name) => ({ name, type: "String" }))] },
+  invoicedesk_lieferant: { isAsync: true, description: "Name des Lieferanten (ID)",
+    run: async (lieferant) => (lieferant ? ((await stamm("lieferant", lieferant)) || {}).name || "" : ""), arguments: [{ name: "lieferant", type: "Integer" }] },
   invoicedesk_ablageordner: { run: ablage.ablageordner, isAsync: false, description: "Ablageordner nach Firma, Buchhaltung (Bilanz/Ist), Status und Datum",
     arguments: ["kuerzel", "besteuerung", "status", "rechnungsdatum", "bezahlt_am", "eingangsdatum"].map((name) => ({ name, type: "String" })) },
   invoicedesk_dateiname: { run: ablage.dateiname, isAsync: false, description: "Einheitlicher Dateiname ohne Endung",
