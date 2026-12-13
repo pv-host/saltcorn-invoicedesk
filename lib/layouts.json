@@ -1,144 +1,165 @@
 {
-"views": {
-"firma_liste": [
-"06b604579f11841c"
-],
-"person_liste": [
-"1937c0ce29c4ae72"
-],
-"person_bearbeiten": [
-"c65353e9f79379a7"
-],
-"postfach_liste": [
-"6099e74778cc3cac"
-],
-"freigaberegel_bearbeiten": [
-"0980b39075a9f00f",
-"c4d46c5a41f7bcc6"
-],
-"position_liste": [
-"c3b1970fec10c83a"
-],
-"eingang_liste": [
-"17d78e17665a1e93"
-],
-"eingang_upload": [
-"2744fc2b4bba154f"
-],
-"aufgabe_liste_beleg": [
-"be350535f9fc803a"
-],
-"beleg_bearbeiten": [
-"1e462cf9d76c2c95"
-],
-"anlage_liste_beleg": [
-"742ccfe916b84713"
-],
-"beleg_akte": [
-"27e27b301cb48c1c"
-],
-"hibiscus_auftrag_offen": [
-"c31dc223d4fe3904"
-],
-"hibiscus_konto_bearbeiten": [
-"075db9a093df602d"
-],
-"hibiscus_auftrag_liste": [
-"b8a80a666a86cacf"
-],
-"hibiscus_berechtigung_bearbeiten": [
-"3096f665b24d6f1e",
-"3c81ecf7c0ff7da8"
-],
-"hibiscus_lauf_positionen": [
-"07b437b441c9c994"
-],
-"hibiscus_protokoll_liste": [
-"9021cf53030a7b21"
-],
-"hibiscus_lauf_akte": [
-"4e9c55959e904ab1"
-],
-"vertretung_bearbeiten": [
-"88e73c3cd85cf6c9"
-],
-"vertretung_liste": [
-"444a913f5c4c07e3"
-],
-"beleg_filter": [
-"1bd679fb0a882d49"
-],
-"firma_bearbeiten": [
-"ea1b26be49ae75d8"
-],
-"firmenrolle_bearbeiten": [
-"31f128d996735fc2",
-"d7a90d5906e8fbf8"
-],
-"postfach_bearbeiten": [
-"665bcbd901c22c1c"
-],
-"beleg_zahlung": [
-"4de96470d62d5da3"
-],
-"lieferant_bearbeiten": [
-"d6f090e1ce8ba384",
-"1ce42de3a5b1d2d3"
-],
-"hibiscus_lauf_klaerung": [
-"e64b33f143edbd53"
-],
-"protokoll_liste_beleg": [
-"9021cf53030a7b21"
-],
-"hibiscus_konto_liste": [
-"4e908407b6bb8ca3",
-"cb8db77ccc8a4114"
-],
-"lieferant_liste": [
-"f1fbddf4151ba6e9"
-],
-"firmenrolle_liste": [
-"b20aecbb57bbb9e1",
-"6ef8a36ad1e419c1"
-],
-"beleg_liste": [
-"3916ced8e5f1ffb3"
-],
-"hibiscus_lauf_liste": [
-"dae88470c0780102"
-],
-"aufgabe_meine": [
-"9f9e96d942760df8"
-],
-"hibiscus_berechtigung_liste": [
-"574ab42bf6de3345"
-],
-"aufgabe_entscheiden": [
-"45d7d8ed8e8cca32"
-],
-"freigaberegel_liste": [
-"9c9d603e420529ae"
-]
-},
-"pages": {
-"rechnungseingang": [
-"d7c1605d49847665"
-],
-"belege": [
-"0a542e3c3b9749fa"
-],
-"stammdaten": [
-"d8a78c1db659910c"
-],
-"zahlungsverkehr": [
-"7732bfe1bcf6a624"
-],
-"hibiscus_einrichtung": [
-"254f1b9cadb3d2ec"
-],
-"einrichtung": [
-"72f79ca40dca5541"
-]
-}
+ "views": {
+  "firma_liste": [
+   "06b604579f11841c"
+  ],
+  "person_liste": [
+   "1937c0ce29c4ae72"
+  ],
+  "person_bearbeiten": [
+   "c65353e9f79379a7",
+   "932722bafda9eae2"
+  ],
+  "postfach_liste": [
+   "6099e74778cc3cac",
+   "b21418135c474759"
+  ],
+  "freigaberegel_bearbeiten": [
+   "0980b39075a9f00f",
+   "c4d46c5a41f7bcc6",
+   "8a91b9e160a6698f"
+  ],
+  "position_liste": [
+   "c3b1970fec10c83a"
+  ],
+  "eingang_liste": [
+   "17d78e17665a1e93",
+   "0e653af35bd748b5"
+  ],
+  "eingang_upload": [
+   "2744fc2b4bba154f",
+   "a7bb3ad46df59ec5"
+  ],
+  "aufgabe_liste_beleg": [
+   "be350535f9fc803a"
+  ],
+  "beleg_bearbeiten": [
+   "1e462cf9d76c2c95",
+   "88f17e4cb3bafef5"
+  ],
+  "anlage_liste_beleg": [
+   "742ccfe916b84713"
+  ],
+  "beleg_akte": [
+   "27e27b301cb48c1c",
+   "3408050aed908d0c"
+  ],
+  "hibiscus_auftrag_offen": [
+   "c31dc223d4fe3904"
+  ],
+  "hibiscus_konto_bearbeiten": [
+   "075db9a093df602d"
+  ],
+  "hibiscus_auftrag_liste": [
+   "b8a80a666a86cacf"
+  ],
+  "hibiscus_berechtigung_bearbeiten": [
+   "3096f665b24d6f1e",
+   "3c81ecf7c0ff7da8"
+  ],
+  "hibiscus_lauf_positionen": [
+   "07b437b441c9c994"
+  ],
+  "hibiscus_protokoll_liste": [
+   "9021cf53030a7b21"
+  ],
+  "hibiscus_lauf_akte": [
+   "4e9c55959e904ab1"
+  ],
+  "vertretung_bearbeiten": [
+   "88e73c3cd85cf6c9",
+   "65154f378c86336b"
+  ],
+  "vertretung_liste": [
+   "444a913f5c4c07e3"
+  ],
+  "beleg_filter": [
+   "1bd679fb0a882d49"
+  ],
+  "firma_bearbeiten": [
+   "ea1b26be49ae75d8",
+   "0ededb9cf9e85d44"
+  ],
+  "firmenrolle_bearbeiten": [
+   "31f128d996735fc2",
+   "d7a90d5906e8fbf8",
+   "4a8c21e57d55cccc"
+  ],
+  "postfach_bearbeiten": [
+   "665bcbd901c22c1c",
+   "455d4a32544ded24"
+  ],
+  "beleg_zahlung": [
+   "4de96470d62d5da3",
+   "c8191b7feb283790"
+  ],
+  "lieferant_bearbeiten": [
+   "d6f090e1ce8ba384",
+   "1ce42de3a5b1d2d3",
+   "042a618425f9a191"
+  ],
+  "hibiscus_lauf_klaerung": [
+   "e64b33f143edbd53"
+  ],
+  "protokoll_liste_beleg": [
+   "9021cf53030a7b21"
+  ],
+  "hibiscus_konto_liste": [
+   "4e908407b6bb8ca3",
+   "cb8db77ccc8a4114"
+  ],
+  "lieferant_liste": [
+   "f1fbddf4151ba6e9",
+   "20cefeabcf97d218"
+  ],
+  "firmenrolle_liste": [
+   "b20aecbb57bbb9e1",
+   "6ef8a36ad1e419c1"
+  ],
+  "beleg_liste": [
+   "3916ced8e5f1ffb3",
+   "2dd2250a4debc727"
+  ],
+  "hibiscus_lauf_liste": [
+   "dae88470c0780102"
+  ],
+  "aufgabe_meine": [
+   "9f9e96d942760df8",
+   "f30a5a2c42a3e1a0"
+  ],
+  "hibiscus_berechtigung_liste": [
+   "574ab42bf6de3345"
+  ],
+  "aufgabe_entscheiden": [
+   "45d7d8ed8e8cca32",
+   "a8409199278144f3"
+  ],
+  "freigaberegel_liste": [
+   "9c9d603e420529ae"
+  ]
+ },
+ "pages": {
+  "rechnungseingang": [
+   "d7c1605d49847665",
+   "44c3f30dce6c3f96"
+  ],
+  "belege": [
+   "0a542e3c3b9749fa",
+   "5cad288adb33354e"
+  ],
+  "stammdaten": [
+   "d8a78c1db659910c",
+   "134a88dfac22de8b"
+  ],
+  "zahlungsverkehr": [
+   "7732bfe1bcf6a624"
+  ],
+  "hibiscus_einrichtung": [
+   "254f1b9cadb3d2ec"
+  ],
+  "einrichtung": [
+   "72f79ca40dca5541",
+   "53f3245bf5259f7b"
+  ]
+ }
 }
