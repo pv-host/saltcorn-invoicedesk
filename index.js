@@ -347,5 +347,5 @@ async function onLoad() {
   } catch (e) { try { getState().log(1, "saltcorn-invoicedesk Ersteinrichtung: " + e.message); } catch (_) {} }
 }
 
-module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: { ...require("./lib/zahl").fieldviews, ...aufbau.SCHALTER }, routes, onLoad,
+module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: { ...require("./lib/zahl").fieldviews, ...require("./lib/datum").fieldviews, ...aufbau.SCHALTER }, routes, onLoad,
   dependencies: ["saltcorn-erechnung", "saltcorn-imap", "saltcorn-smb-ablage"] };
