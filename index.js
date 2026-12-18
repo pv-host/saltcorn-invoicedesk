@@ -239,13 +239,13 @@ const actions = {
     },
   },
   invoicedesk_testdaten_zuruecksetzen: {
-    description: "Ende der Testphase: alle Bewegungsdaten (Eingänge, Belege, Aufgaben, Verlauf, Hibiscus-Aufträge/-Läufe) samt Dateien löschen; Grundeinstellungen bleiben",
+    description: "Ende der Testphase: alle Bewegungsdaten (Eingänge, Belege, Aufgaben, Verlauf, Hibiscus-Aufträge/-Läufe) samt Dateien und alle Lieferanten löschen; nur Einrichtung und Konfiguration bleiben",
     configFields: [],
     run: async ({ user }) => {
       if (!user || user.role_id !== 1) return { error: "Nur für Administratoren" };
       const r = await require("./lib/reset").zuruecksetzen();
       console.log(`[invoicedesk] Testdaten zurückgesetzt von ${user.email}: ${r.tabellen.join(", ")}; Dateien ${r.dateien}; SMB ${r.smb}; offen ${r.smbRest.length}`);
-      return { notify: `Testdaten zurückgesetzt: ${r.tabellen.length} Tabellen geleert, ${r.dateien} Dateien in Saltcorn und ${r.smb} Dateien auf der SMB-Ablage gelöscht.`
+      return { notify: `Testdaten zurückgesetzt: ${r.tabellen.length} Tabellen geleert (${r.lieferanten} Lieferanten gelöscht), ${r.dateien} Dateien in Saltcorn und ${r.smb} Dateien auf der SMB-Ablage gelöscht.`
         + (r.smbRest.length ? `<br>Bitte manuell prüfen (SMB): ${r.smbRest.slice(0, 20).join(", ")}${r.smbRest.length > 20 ? " …" : ""}` : "") + "<br>Hibiscus: übertragene Testaufträge dort manuell löschen.", reload_page: true };
     },
   },
