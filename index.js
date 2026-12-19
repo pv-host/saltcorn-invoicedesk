@@ -12,6 +12,7 @@ const ablauf = require("./lib/ablauf");
 const ablage = require("./lib/ablage");
 const eingang = require("./lib/eingang");
 const { normIban, validIban } = require("./lib/iban");
+const vertr = require("./lib/vertraulich");
 
 const VERSION = require("./package.json").version;
 const SCHUTZ = ["eingangsnummer", "eingang", "status", "stufe", "runde", "regel", "klaergruende", "freigegeben_von", "freigegeben_am", "datei", "xml_datei", "xml_daten", "format",
@@ -43,6 +44,7 @@ const actions = {
     run: async ({ user }) => {
       if (user && user.role_id !== 1) return { error: "Nur für Administratoren" };
       const log = await aufbau.ensure(spec);
+      await nachVersion(log);
       await getState().setConfig("invoicedesk_eingerichtet", VERSION);
       return { notify: log.length ? log.join("<br>") : "Struktur vollständig – nichts zu ergänzen" };
     },
@@ -55,6 +57,7 @@ const actions = {
       if (!row.firma) return { error: "Empfängerfirma wählen" };
       if (!row.datei) return { error: "Datei auswählen" };
       if (!(await darfDaten(user, row.firma))) return { error: "Keine Rolle Erfassung oder Sachprüfung für diese Firma" };
+      if (row.vertraulich && user.role_id !== 1 && !(await rechte.hat(user.id, row.firma, "Vertraulich"))) return { error: "Als vertraulich markieren nur mit Rolle „Vertraulich“ für diese Firma" };
       return { set_fields: { quelle: "Upload", status: "neu", erfasst_von: user.id, empfangen_am: new Date() } };
     },
   },
@@ -88,6 +91,8 @@ const actions = {
       const s = geaendert(old_row, neu, SCHUTZ);
       if (s.length) return { error: `Diese Felder setzt der Workflow: ${s.join(", ")}` };
       const set = {};
+      // Vertraulich setzen oder aufheben: nur mit Rolle „Vertraulich“ der Firma (Administratoren immer)
+      if (geaendert(old_row, neu, ["vertraulich"]).length && user.role_id !== 1 && !(await rechte.hat(user.id, old_row.empfaenger, "Vertraulich"))) return { error: "Vertraulich markieren oder aufheben nur mit Rolle „Vertraulich“ für diese Firma" };
       const z = geaendert(old_row, neu, ZAHLUNG);
       if (z.length) {
         if (!(await rechte.hat(user.id, old_row.empfaenger, "Zahlung"))) return { error: "Zahlungsangaben nur mit Rolle Zahlung" };
@@ -112,6 +117,11 @@ const actions = {
       if (istIntern() || !row || !row.id) return;
       const b = await T("beleg").getRow({ id: row.id });
       const neu = updated_fields || row;
+      if (old_row && geaendert(old_row, neu, ["vertraulich"]).length) {
+        await vertr.uebertragen(b.id);
+        await protokoll(b, b.vertraulich ? "Als vertraulich markiert" : "Vertraulich aufgehoben", null, user && user.id);
+        if (ablauf.OFFEN.includes(b.status)) await ablauf.aufgabenAbgleichen();
+      }
       const d = old_row ? geaendert(old_row, neu, ablauf.DATENFELDER) : [];
       if (d.length && ablauf.OFFEN.includes(b.status)) { await ablauf.pruefen(b.id, { benutzer: user && user.id, grund: `Daten geändert: ${d.join(", ")}` }); return; }
       const zs = old_row && neu.zahlstatus !== undefined && neu.zahlstatus !== old_row.zahlstatus ? neu.zahlstatus : null;
@@ -184,11 +194,22 @@ const actions = {
       // Rechte ausschließlich aus firmenrolle (frisch aus der Datenbank, unabhängig von der Saltcorn-Rolle)
       if (user && user.role_id !== 1 && !(await rechte.hatIrgendwo(user.id, "Stammdaten"))) return { error: "Lieferanten anlegen oder ändern nur mit Rolle „Stammdaten“ (Einrichtung → Personen, Firmen und Rollen)" };
       if (user && old_row && geaendert(old_row, neu, ["iban_status", "iban_geprueft_von", "iban_geprueft_am", "iban_geaendert_von"]).length) return { error: "IBAN-Status nur über „IBAN bestätigen“" };
-      if (!("iban" in neu)) return;
+      // Kreditorennummer: leer = nächste freie Nummer (ab 70001), sonst eindeutig
+      const kn = {};
+      if ("kreditornr" in neu || !old_row) {
+        const k = neu.kreditornr;
+        if (k == null || k === "") kn.kreditornr = await vertr.naechsteKreditornr();
+        else {
+          if (!/^\d{1,9}$/.test(String(k))) return { error: "Kreditorennummer: nur Ziffern" };
+          const andere = (await T("lieferant").getRows({ kreditornr: +k })).filter((x) => !old_row || x.id !== old_row.id);
+          if (andere.length) return { error: `Kreditorennummer ${k} ist bereits an „${andere[0].name}“ vergeben` };
+        }
+      }
+      if (!("iban" in neu)) return Object.keys(kn).length ? { set_fields: kn } : undefined;
       const i = normIban(neu.iban);
       if (i && !validIban(i)) return { error: "IBAN ist ungültig (Prüfziffer)" };
-      if (!old_row || normIban(old_row.iban) !== i) return { set_fields: { iban: i || null, iban_status: "ungeprüft", iban_geaendert_von: user ? user.id : null, iban_geprueft_von: null, iban_geprueft_am: null } };
-      return { set_fields: { iban: i || null } };
+      if (!old_row || normIban(old_row.iban) !== i) return { set_fields: { ...kn, iban: i || null, iban_status: "ungeprüft", iban_geaendert_von: user ? user.id : null, iban_geprueft_von: null, iban_geprueft_am: null } };
+      return { set_fields: { ...kn, iban: i || null } };
     },
   },
   invoicedesk_iban_bestaetigen: {
@@ -273,6 +294,7 @@ const actions = {
       for (const x of await T("eingang").getRows({ status: "neu" })) if (!x.empfangen_am || new Date(x.empfangen_am).getTime() < grenze) { await eingang.verarbeiten(x.id); e++; }
       for (const b of await T("beleg").getRows({ ablage_status: { in: ["ausstehend", "Fehler"] } })) { await ablage.abgleichen(b.id); ab++; }
       const no = await ablage.neuOrdnen();
+      await vertr.kreditorenNummerieren();
       return { notify: `Vertretungen: ${v.aktiv} aktiv (Zuordnungen +${v.neu}/−${v.weg}), Aufgaben +${a.neu}/−${a.weg}, Eingänge nachverarbeitet: ${e}, Ablage nachgeholt: ${ab}`
         + (no.umbenannt || no.fehler ? `, Ablage neu geordnet: ${no.umbenannt}${no.fehler ? ` (Fehler: ${no.fehler})` : ""}` : "") };
     },
@@ -296,7 +318,8 @@ const functions = {
     run: async (rd, empfaenger, lieferant, art, nr, brutto, en) => { const f = (await stamm("firma", empfaenger)) || {}, l = (await stamm("lieferant", lieferant)) || {}; return ablage.dateiname(rd, f.kuerzel, l.kuerzel, art, nr, brutto, en); },
     arguments: [{ name: "rechnungsdatum", type: "String" }, { name: "empfaenger", type: "Integer" }, { name: "lieferant", type: "Integer" }, ...["belegart", "rechnungsnr", "brutto", "eingangsnummer"].map((name) => ({ name, type: "String" }))] },
   invoicedesk_lieferant: { isAsync: true, description: "Name des Lieferanten (ID)",
-    run: async (lieferant) => (lieferant ? ((await stamm("lieferant", lieferant)) || {}).name || "" : ""), arguments: [{ name: "lieferant", type: "Integer" }] },
+    run: async (lieferant) => (lieferant ? ((await stamm("lieferant", lieferant)) || {}).name || "" : ""),
+    arguments: [{ name: "lieferant", type: "Integer" }] },
   invoicedesk_ablageordner: { run: ablage.ablageordner, isAsync: false, description: "Ablageordner nach Firma, Buchhaltung (Bilanz/Ist), Status und Datum",
     arguments: ["kuerzel", "besteuerung", "status", "rechnungsdatum", "bezahlt_am", "eingangsdatum"].map((name) => ({ name, type: "String" })) },
   invoicedesk_dateiname: { run: ablage.dateiname, isAsync: false, description: "Einheitlicher Dateiname ER-JJ-NNNN_JJJJMMTT_LIEFERANT_Rechnungsnr (10 Zeichen) ohne Endung",
@@ -311,7 +334,8 @@ async function darfDatei(user, ref) {
   if (user.role_id === 1) return true;
   const tb = T("beleg"), te = T("eingang");
   for (const f of ["datei", "xml_datei"]) if ((await tb.getRows({ [f]: ref }, { forUser: user, limit: 1 })).length) return true;
-  return (await te.getRows({ datei: ref }, { forUser: user, limit: 1 })).length > 0;
+  // Eingänge vertraulicher Belege nur für Personen mit Rolle „Vertraulich“ bzw. „Vertraulich lesen“
+  return (await te.getRows({ datei: ref }, { forUser: user, limit: 1 })).some((e) => !e.vertraulich || rechte.sitzungVertraulich(user, e.firma));
 }
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const url = (ref, dl) => `/invoicedesk/datei?f=${encodeURIComponent(ref)}${dl ? "&dl=1" : ""}`;
@@ -331,6 +355,7 @@ const routes = [{
     res.send(await f.get_contents());
   },
 }];
+const VERTR_TEXT = `<span class="badge bg-secondary">vertraulich</span>`;
 const fileviews = {
   invoicedesk_vorschau: {
     isEdit: false, description: "Geschützte Vorschau (PDF/Bild) mit Download – Zugriff nach Firmenzuordnung",
@@ -345,22 +370,35 @@ const fileviews = {
   },
   invoicedesk_link: {
     isEdit: false, description: "Geschützter Download-Link – Zugriff nach Firmenzuordnung",
-    run: (filePath, file_name) => (filePath ? `<a href="${esc(url(filePath, true))}">${esc(String(file_name || filePath).split("/").pop())}</a>` : ""),
+    // vertrauliche Eingänge (Liste „Letzte Eingänge“): kein Dateiname, kein Link – das Dokument steht in der Belegakte
+    run: (filePath, file_name, cfg = {}) => (!filePath ? "" : cfg.row && cfg.row.vertraulich ? VERTR_TEXT
+      : `<a href="${esc(url(filePath, true))}">${esc(String(file_name || filePath).split("/").pop())}</a>`),
   },
 };
 
+// einmalige Nacharbeiten nach einer Aktualisierung
+async function nachVersion(log) {
+  const n = await vertr.kreditorenNummerieren(); if (n) log.push(`${n} Lieferant(en) mit Kreditorennummer`);
+  // Lieferantenname am Beleg abgleichen (Maskierung vertraulicher Belege erfolgt in der Anzeige, nicht im gespeicherten Wert)
+  try { const tb = T("beleg"); const db = require("@saltcorn/data/db");
+    for (const b of await tb.getRows({})) { const soll = await functions.invoicedesk_lieferant.run(idOf(b.lieferant)); if ((b.lieferant_name || "") !== soll)
+      await db.query(`update ${db.getTenantSchemaPrefix()}"beleg" set lieferant_name = $1 where id = $2`, [soll || null, b.id]); } } catch (e) { log.push("FEHLER Lieferantenname: " + e.message); }
+}
 async function onLoad() {
   try {
     const st = getState();
     if (!st) return;
     // bei jedem Start: beschädigte Ansichten (fehlende Spaltenliste) reparieren
     const rep = []; await aufbau.angleichen(spec, rep); await aufbau.repairViews(spec.views || [], rep); if (rep.length) st.log(2, "saltcorn-invoicedesk: " + rep.join("; "));
-    if (st.getConfig("invoicedesk_eingerichtet", null)) return;
+    const war = st.getConfig("invoicedesk_eingerichtet", null);
+    if (war === VERSION) return;
+    // Ersteinrichtung bzw. neue Version: fehlende Felder, Ansichten und Trigger ergänzen (vorhandene bleiben unverändert)
     const log = await aufbau.ensure(spec);
+    await nachVersion(log); // idempotent (auch wenn frühere Versionen keine Kennung gespeichert haben)
     await st.setConfig("invoicedesk_eingerichtet", VERSION);
-    if (log.length) st.log(2, "saltcorn-invoicedesk Ersteinrichtung: " + log.join("; "));
+    if (log.length) st.log(2, `saltcorn-invoicedesk ${war ? "Aktualisierung " + war + " → " + VERSION : "Ersteinrichtung"}: ` + log.join("; "));
   } catch (e) { try { getState().log(1, "saltcorn-invoicedesk Ersteinrichtung: " + e.message); } catch (_) {} }
 }
 
-module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: { ...require("./lib/zahl").fieldviews, ...require("./lib/datum").fieldviews, ...aufbau.SCHALTER }, routes, onLoad,
+module.exports = { sc_plugin_api_version: 1, plugin_name: "saltcorn-invoicedesk", actions, functions, fileviews, fieldviews: { ...require("./lib/zahl").fieldviews, ...require("./lib/datum").fieldviews, ...aufbau.SCHALTER, ...require("./lib/maske").fieldviews }, routes, onLoad,
   dependencies: ["saltcorn-erechnung", "saltcorn-imap", "saltcorn-smb-ablage"] };
