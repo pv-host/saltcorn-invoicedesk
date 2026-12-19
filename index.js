@@ -243,10 +243,23 @@ const actions = {
     configFields: [],
     run: async ({ user }) => {
       if (!user || user.role_id !== 1) return { error: "Nur für Administratoren" };
-      const r = await require("./lib/reset").zuruecksetzen();
+      const R = require("./lib/reset");
+      const r = await R.zuruecksetzen();
       console.log(`[invoicedesk] Testdaten zurückgesetzt von ${user.email}: ${r.tabellen.join(", ")}; Dateien ${r.dateien}; SMB ${r.smb}; offen ${r.smbRest.length}`);
       return { notify: `Testdaten zurückgesetzt: ${r.tabellen.length} Tabellen geleert (${r.lieferanten} Lieferanten gelöscht), ${r.dateien} Dateien in Saltcorn und ${r.smb} Dateien auf der SMB-Ablage gelöscht.`
-        + (r.smbRest.length ? `<br>Bitte manuell prüfen (SMB): ${r.smbRest.slice(0, 20).join(", ")}${r.smbRest.length > 20 ? " …" : ""}` : "") + "<br>Hibiscus: übertragene Testaufträge dort manuell löschen.", reload_page: true };
+        + (r.smbRest.length ? `<br>Bitte manuell prüfen (SMB): ${r.smbRest.slice(0, 20).join(", ")}${r.smbRest.length > 20 ? " …" : ""}` : "") + `<br>Abrufstand von ${r.abruf.postfaecher} Postfach/Postfächern zurückgesetzt.` + R.abrufHinweis(r.abruf)
+        + "<br>Hibiscus: übertragene Testaufträge dort manuell löschen.", reload_page: true };
+    },
+  },
+  invoicedesk_abrufstand_zuruecksetzen: {
+    description: "Abrufstand aller IMAP-Postfächer löschen: der nächste Abruf liest die Ordner wieder ab „Abruf ab“ (bereits übernommene Nachrichten werden über den Nachrichtenschlüssel übersprungen)",
+    configFields: [],
+    run: async ({ user }) => {
+      if (!user || user.role_id !== 1) return { error: "Nur für Administratoren" };
+      const R = require("./lib/reset");
+      const a = await R.abrufstandZuruecksetzen();
+      console.log(`[invoicedesk] Abrufstand zurückgesetzt von ${user.email}: ${a.postfaecher} Postfächer`);
+      return { notify: `Abrufstand von ${a.postfaecher} Postfach/Postfächern zurückgesetzt. Der nächste Abruf liest die Ordner wieder ab „Abruf ab“.` + R.abrufHinweis(a), reload_page: true };
     },
   },
   invoicedesk_wartung: {
