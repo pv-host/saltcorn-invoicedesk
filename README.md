@@ -1,4 +1,4 @@
-# saltcorn-invoicedesk 2.4.0
+# saltcorn-invoicedesk 2.8.0
 
 Digitale Rechnungsprüfung und -freigabe für mehrere eigene Empfängerfirmen – als offene Saltcorn-Anwendung. Das Plugin legt beim ersten Laden normale Saltcorn-Tabellen, Ansichten, Seiten, Trigger und Menüeinträge an und liefert nur die Fachlogik (Aktionen, Formel-Funktionen, eine geschützte Dateiroute). Alles Angelegte lässt sich anschließend im Saltcorn-Builder anpassen und erweitern.
 
@@ -37,6 +37,8 @@ Danach als Administrator: Menü Rechnungen → Einrichtung → „Einrichtung pr
 „Einrichtung prüfen und ergänzen“ legt nur Fehlendes an; vorhandene, auch angepasste Objekte bleiben unverändert.
 
 ## Änderungen
+
+- 2.8.0: Ablage je Firma unter `FIRMA/Eingang/JJJJ/MM` (bzw. `_Offen`, `_Abgelehnt/JJJJ`, `_Duplikate/JJJJ`), Platz für `FIRMA/Ausgang` und `FIRMA/FiBu`. Dateiname `ER-JJ-NNNN_JJJJMMTT_LIEFERANT_Rechnungsnr` (erste 10 Zeichen), Eingangsnummer `ER-JJ-NNNN` (frühere `ER-JJJJ-NNNNN` werden fortgezählt). Die Wartung gleicht bei Standardformeln Ordner/Namen aller Belege an und verschiebt die Dateien (`ablage.neuOrdnen`).
 
 - 2.4.0: Zentrale Rollen – neues Feld `firmenrolle.alle_firmen` („Für alle Firmen“). Eine Zuordnung mit Schalter gilt für jede Firma (inkl. ZENTRAL und künftiger Firmen) in Sichtbarkeit (Ownership-Formeln), Rechteprüfung und Aufgabenverteilung. Bestehende Installationen: Feld, Spalte in `firmenrolle_liste`, Zeile in `firmenrolle_bearbeiten` und die Ownership-Formeln werden beim Start ergänzt bzw. ersetzt, sofern sie nicht angepasst wurden (neuer Migrationsbaustein `nachruesten_feld`, `ownership_alt`).
 - 2.3.1:

@@ -250,7 +250,7 @@ const actions = {
     },
   },
   invoicedesk_wartung: {
-    description: "Wartung: Aufgaben an Rollen/Vertretungen anpassen, liegengebliebene Eingänge und Ablagen nachholen",
+    description: "Wartung: Aufgaben an Rollen/Vertretungen anpassen, liegengebliebene Eingänge und Ablagen nachholen, Ablageordner und Dateinamen an Schema und Stammdaten angleichen",
     configFields: [],
     run: async () => {
       const v = await require("./lib/vertretung").abgleichen();
@@ -259,7 +259,9 @@ const actions = {
       const grenze = Date.now() - 5 * 60 * 1000;
       for (const x of await T("eingang").getRows({ status: "neu" })) if (!x.empfangen_am || new Date(x.empfangen_am).getTime() < grenze) { await eingang.verarbeiten(x.id); e++; }
       for (const b of await T("beleg").getRows({ ablage_status: { in: ["ausstehend", "Fehler"] } })) { await ablage.abgleichen(b.id); ab++; }
-      return { notify: `Vertretungen: ${v.aktiv} aktiv (Zuordnungen +${v.neu}/−${v.weg}), Aufgaben +${a.neu}/−${a.weg}, Eingänge nachverarbeitet: ${e}, Ablage nachgeholt: ${ab}` };
+      const no = await ablage.neuOrdnen();
+      return { notify: `Vertretungen: ${v.aktiv} aktiv (Zuordnungen +${v.neu}/−${v.weg}), Aufgaben +${a.neu}/−${a.weg}, Eingänge nachverarbeitet: ${e}, Ablage nachgeholt: ${ab}`
+        + (no.umbenannt || no.fehler ? `, Ablage neu geordnet: ${no.umbenannt}${no.fehler ? ` (Fehler: ${no.fehler})` : ""}` : "") };
     },
   },
 };
@@ -274,17 +276,17 @@ async function stamm(tabelle, id) {
   const r = await T(tabelle).getRow({ id: +id }); STAMM.set(k, { t: Date.now(), r }); return r;
 }
 const functions = {
-  invoicedesk_ordner: { isAsync: true, description: "Ablageordner aus Empfängerfirma (ID), Status und Datum",
+  invoicedesk_ordner: { isAsync: true, description: "Ablageordner FIRMA/Eingang/JJJJ/MM aus Empfängerfirma (ID), Status und Datum",
     run: async (empfaenger, status, rd, bez, ed) => { const f = (await stamm("firma", empfaenger)) || {}; return ablage.ablageordner(f.kuerzel, f.besteuerung, status, rd, bez, ed); },
     arguments: [{ name: "empfaenger", type: "Integer" }, ...["status", "rechnungsdatum", "bezahlt_am", "eingangsdatum"].map((name) => ({ name, type: "String" }))] },
-  invoicedesk_name: { isAsync: true, description: "Einheitlicher Dateiname aus Firma/Lieferant (IDs) ohne Endung",
+  invoicedesk_name: { isAsync: true, description: "Einheitlicher Dateiname ER-JJ-NNNN_JJJJMMTT_LIEFERANT_Rechnungsnr (10 Zeichen) ohne Endung; Lieferant als ID",
     run: async (rd, empfaenger, lieferant, art, nr, brutto, en) => { const f = (await stamm("firma", empfaenger)) || {}, l = (await stamm("lieferant", lieferant)) || {}; return ablage.dateiname(rd, f.kuerzel, l.kuerzel, art, nr, brutto, en); },
     arguments: [{ name: "rechnungsdatum", type: "String" }, { name: "empfaenger", type: "Integer" }, { name: "lieferant", type: "Integer" }, ...["belegart", "rechnungsnr", "brutto", "eingangsnummer"].map((name) => ({ name, type: "String" }))] },
   invoicedesk_lieferant: { isAsync: true, description: "Name des Lieferanten (ID)",
     run: async (lieferant) => (lieferant ? ((await stamm("lieferant", lieferant)) || {}).name || "" : ""), arguments: [{ name: "lieferant", type: "Integer" }] },
   invoicedesk_ablageordner: { run: ablage.ablageordner, isAsync: false, description: "Ablageordner nach Firma, Buchhaltung (Bilanz/Ist), Status und Datum",
     arguments: ["kuerzel", "besteuerung", "status", "rechnungsdatum", "bezahlt_am", "eingangsdatum"].map((name) => ({ name, type: "String" })) },
-  invoicedesk_dateiname: { run: ablage.dateiname, isAsync: false, description: "Einheitlicher Dateiname ohne Endung",
+  invoicedesk_dateiname: { run: ablage.dateiname, isAsync: false, description: "Einheitlicher Dateiname ER-JJ-NNNN_JJJJMMTT_LIEFERANT_Rechnungsnr (10 Zeichen) ohne Endung",
     arguments: ["rechnungsdatum", "kuerzel", "lieferant", "belegart", "rechnungsnr", "brutto", "eingangsnummer"].map((name) => ({ name, type: "String" })) },
 };
 
