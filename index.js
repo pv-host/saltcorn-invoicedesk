@@ -37,7 +37,29 @@ async function darfDaten(user, firmaId) {
   return (await rechte.hat(user.id, firmaId, "Erfassung")) || (await rechte.hat(user.id, firmaId, "Sachprüfung")) || (z && (await rechte.hat(user.id, z.id, "Erfassung")));
 }
 
+// Schreibschutz für Tabellen, deren Zeilen ausschließlich der Workflow schreibt bzw. nur die Verwaltung pflegt.
+// Saltcorn kennt je Tabelle nur EINE Eigentümerformel für Lesen und Schreiben; sie gibt Firmenmitgliedern Lesezugriff,
+// würde ohne diesen Trigger aber auch Ändern/Löschen über Ansichten und REST-API erlauben.
+const SCHREIBSCHUTZ = {
+  admin: { text: "nur Administratoren", darf: async (u) => u.role_id === 1 },
+  stammdaten: { text: "nur mit Rolle „Stammdaten“", darf: async (u) => u.role_id === 1 || (await rechte.hatIrgendwo(u.id, "Stammdaten")) },
+};
+async function schreibschutz({ table, user, row, old_row, configuration = {} }, loeschen) {
+  if (istIntern() || !user) return; // Workflow, Hintergrundaufträge und andere Plugins (ohne Benutzer)
+  const r = SCHREIBSCHUTZ[configuration.regel] || SCHREIBSCHUTZ.admin;
+  if (await r.darf(user)) return;
+  const tab = (table && table.name) || "Tabelle";
+  const text = `${tab}: ${loeschen ? "Löschen" : old_row ? "Ändern" : "Anlegen"} ${r.text} – diese Daten pflegt der Workflow`;
+  if (loeschen) throw new Error(text); // Delete-Trigger laufen vor dem Löschen; ein Fehler bricht das Löschen ab
+  return { error: text };
+}
+
 const actions = {
+  invoicedesk_schreibschutz: {
+    description: "Validate-/Delete-Trigger: Anlegen, Ändern bzw. Löschen nur durch den Workflow oder berechtigte Personen (Regel admin oder stammdaten)",
+    configFields: [{ name: "regel", label: "Regel", type: "String", required: true, attributes: { options: "admin,stammdaten" } }, { name: "loeschen", label: "Löschen prüfen", type: "Bool" }],
+    run: async (a) => schreibschutz(a, !!(a.configuration && a.configuration.loeschen)),
+  },
   invoicedesk_einrichten: {
     description: "InvoiceDesk-Struktur prüfen und fehlende Tabellen, Felder, Ansichten, Seiten, Trigger und Menüeinträge ergänzen",
     configFields: [],
@@ -53,7 +75,8 @@ const actions = {
     description: "Validate-Trigger Tabelle eingang: Upload nur mit Rolle Erfassung der gewählten Firma",
     configFields: [],
     run: async ({ row, old_row, user }) => {
-      if (istIntern() || !user || old_row) return;
+      if (istIntern() || !user) return;
+      if (old_row) return user.role_id === 1 ? undefined : { error: "Eingänge ändert nur der Workflow (Upload neu anlegen bzw. „Erneut verarbeiten“)" };
       if (!row.firma) return { error: "Empfängerfirma wählen" };
       if (!row.datei) return { error: "Datei auswählen" };
       if (!(await darfDaten(user, row.firma))) return { error: "Keine Rolle Erfassung oder Sachprüfung für diese Firma" };
@@ -379,6 +402,8 @@ const fileviews = {
 // einmalige Nacharbeiten nach einer Aktualisierung
 async function nachVersion(log) {
   const n = await vertr.kreditorenNummerieren(); if (n) log.push(`${n} Lieferant(en) mit Kreditorennummer`);
+  // Kennzeichen „vertraulich“ vertraulicher Belege auf Eingänge, Positionen, Verlauf und Aufgaben übertragen (idempotent)
+  try { for (const b of await T("beleg").getRows({ vertraulich: true })) await vertr.uebertragen(b.id); } catch (e) { log.push("FEHLER Vertraulich übertragen: " + e.message); }
   // Lieferantenname am Beleg abgleichen (Maskierung vertraulicher Belege erfolgt in der Anzeige, nicht im gespeicherten Wert)
   try { const tb = T("beleg"); const db = require("@saltcorn/data/db");
     for (const b of await tb.getRows({})) { const soll = await functions.invoicedesk_lieferant.run(idOf(b.lieferant)); if ((b.lieferant_name || "") !== soll)
